@@ -337,6 +337,136 @@ async function backupDatabase(customTargetDir = null) {
   return destPath;
 }
 
+/**
+ * Mengambil seluruh kategori beserta jumlah barang aktif di dalamnya
+ */
+function getCategories() {
+  return db
+    .prepare(
+      `
+      SELECT c.*, COUNT(i.id) AS total_barang
+      FROM categories c
+      LEFT JOIN items i ON i.category_id = c.id AND i.is_active = 1
+      GROUP BY c.id
+      ORDER BY c.nama_kategori ASC
+    `,
+    )
+    .all();
+}
+
+function createCategory({ nama_kategori, deskripsi = "" }) {
+  const cleanName = (nama_kategori || "").trim();
+  if (!cleanName) {
+    throw new Error("Nama kategori wajib diisi.");
+  }
+
+  const info = db
+    .prepare("INSERT INTO categories (nama_kategori, deskripsi) VALUES (?, ?)")
+    .run(cleanName, (deskripsi || "").trim());
+
+  return { id: Number(info.lastInsertRowid) };
+}
+
+function updateCategory({ id, nama_kategori, deskripsi = "" }) {
+  const cleanName = (nama_kategori || "").trim();
+  if (!cleanName) {
+    throw new Error("Nama kategori wajib diisi.");
+  }
+
+  db.prepare(
+    "UPDATE categories SET nama_kategori = ?, deskripsi = ? WHERE id = ?",
+  ).run(cleanName, (deskripsi || "").trim(), Number(id));
+
+  return { id: Number(id) };
+}
+
+function deleteCategory(id) {
+  const targetId = Number(id);
+  if (targetId === 1) {
+    throw new Error('Kategori bawaan "Umum" tidak dapat dihapus.');
+  }
+
+  const usage = db
+    .prepare(
+      "SELECT COUNT(*) AS count FROM items WHERE is_active = 1 AND category_id = ?",
+    )
+    .get(targetId);
+
+  if (usage && usage.count > 0) {
+    throw new Error(
+      `Kategori tidak dapat dihapus karena masih digunakan oleh ${usage.count} barang.`,
+    );
+  }
+
+  db.prepare("DELETE FROM categories WHERE id = ?").run(targetId);
+  return { deleted: true };
+}
+
+/**
+ * Mengambil seluruh lokasi rak beserta jumlah barang aktif di dalamnya
+ */
+function getLocations() {
+  return db
+    .prepare(
+      `
+      SELECT l.*, COUNT(i.id) AS total_barang
+      FROM locations l
+      LEFT JOIN items i ON i.location_id = l.id AND i.is_active = 1
+      GROUP BY l.id
+      ORDER BY l.kode_rak ASC
+    `,
+    )
+    .all();
+}
+
+function createLocation({ kode_rak, keterangan_zona = "" }) {
+  const cleanCode = (kode_rak || "").trim().toUpperCase();
+  if (!cleanCode) {
+    throw new Error("Kode rak wajib diisi.");
+  }
+
+  const info = db
+    .prepare("INSERT INTO locations (kode_rak, keterangan_zona) VALUES (?, ?)")
+    .run(cleanCode, (keterangan_zona || "").trim());
+
+  return { id: Number(info.lastInsertRowid) };
+}
+
+function updateLocation({ id, kode_rak, keterangan_zona = "" }) {
+  const cleanCode = (kode_rak || "").trim().toUpperCase();
+  if (!cleanCode) {
+    throw new Error("Kode rak wajib diisi.");
+  }
+
+  db.prepare(
+    "UPDATE locations SET kode_rak = ?, keterangan_zona = ? WHERE id = ?",
+  ).run(cleanCode, (keterangan_zona || "").trim(), Number(id));
+
+  return { id: Number(id) };
+}
+
+function deleteLocation(id) {
+  const targetId = Number(id);
+  if (targetId === 1) {
+    throw new Error('Lokasi rak bawaan "RAK-UTAMA" tidak dapat dihapus.');
+  }
+
+  const usage = db
+    .prepare(
+      "SELECT COUNT(*) AS count FROM items WHERE is_active = 1 AND location_id = ?",
+    )
+    .get(targetId);
+
+  if (usage && usage.count > 0) {
+    throw new Error(
+      `Lokasi rak tidak dapat dihapus karena masih menyimpan ${usage.count} barang.`,
+    );
+  }
+
+  db.prepare("DELETE FROM locations WHERE id = ?").run(targetId);
+  return { deleted: true };
+}
+
 module.exports = {
   initDatabase,
   getDashboardSummary,
@@ -345,5 +475,13 @@ module.exports = {
   recordStockMovement,
   getMovements,
   getMasterReferences,
+  getCategories,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+  getLocations,
+  createLocation,
+  updateLocation,
+  deleteLocation,
   backupDatabase,
 };
