@@ -29,5 +29,16 @@ contextBridge.exposeInMainWorld("warehouseAPI", {
     return () => ipcRenderer.removeListener("updater:status", subscription);
   },
 
+  // Manajemen Kategori & Lokasi Rak
+  getCategories: () => ipcRenderer.invoke("categories:getAll"),
+  createCategory: (payload) => ipcRenderer.invoke("categories:create", payload),
+  updateCategory: (payload) => ipcRenderer.invoke("categories:update", payload),
+  deleteCategory: (id) => ipcRenderer.invoke("categories:delete", id),
+
+  getLocations: () => ipcRenderer.invoke("locations:getAll"),
+  createLocation: (payload) => ipcRenderer.invoke("locations:create", payload),
+  updateLocation: (payload) => ipcRenderer.invoke("locations:update", payload),
+  deleteLocation: (id) => ipcRenderer.invoke("locations:delete", id),
+
   quitApp: () => ipcRenderer.invoke("system:quit"),
 });

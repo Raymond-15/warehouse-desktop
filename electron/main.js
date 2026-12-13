@@ -79,6 +79,16 @@ function registerIpcHandler(channel, handler) {
       let friendlyMessage = err.message || "Terjadi kesalahan pada sistem.";
       if (friendlyMessage.includes("UNIQUE constraint failed: items.sku")) {
         friendlyMessage = "Kode SKU barang sudah terdaftar. Gunakan kode lain.";
+      } else if (
+        friendlyMessage.includes(
+          "UNIQUE constraint failed: categories.nama_kategori",
+        )
+      ) {
+        friendlyMessage = "Nama kategori tersebut sudah ada.";
+      } else if (
+        friendlyMessage.includes("UNIQUE constraint failed: locations.kode_rak")
+      ) {
+        friendlyMessage = "Kode rak tersebut sudah terdaftar.";
       }
       return { success: false, error: friendlyMessage };
     }
@@ -86,6 +96,28 @@ function registerIpcHandler(channel, handler) {
 }
 
 function setupIpcHandlers() {
+  // Manajemen Kategori & Lokasi Rak (v1.1.0)
+  registerIpcHandler("categories:getAll", () => dbService.getCategories());
+  registerIpcHandler("categories:create", (_event, payload) =>
+    dbService.createCategory(payload),
+  );
+  registerIpcHandler("categories:update", (_event, payload) =>
+    dbService.updateCategory(payload),
+  );
+  registerIpcHandler("categories:delete", (_event, id) =>
+    dbService.deleteCategory(id),
+  );
+
+  registerIpcHandler("locations:getAll", () => dbService.getLocations());
+  registerIpcHandler("locations:create", (_event, payload) =>
+    dbService.createLocation(payload),
+  );
+  registerIpcHandler("locations:update", (_event, payload) =>
+    dbService.updateLocation(payload),
+  );
+  registerIpcHandler("locations:delete", (_event, id) =>
+    dbService.deleteLocation(id),
+  );
   registerIpcHandler("system:getAppInfo", () => ({
     version: app.getVersion(),
     platform: process.platform,
