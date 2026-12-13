@@ -6,6 +6,7 @@ import ItemsPage from "./pages/ItemsPage";
 import StockMovementPage from "./pages/StockMovementPage";
 import HistoryPage from "./pages/HistoryPage";
 import SettingsPage from "./pages/SettingsPage";
+import MasterDataPage from "./pages/MasterDataPage";
 
 export default function App() {
   const [activePage, setActivePage] = useState("dashboard");
@@ -51,6 +52,8 @@ export default function App() {
         return <StockMovementPage key="OUT" tipe="OUT" />;
       case "items":
         return <ItemsPage />;
+      case "master-data":
+        return <MasterDataPage />;
       case "history":
         return <HistoryPage />;
       case "settings":

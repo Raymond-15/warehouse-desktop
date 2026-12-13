@@ -3,6 +3,7 @@ const MENU_ITEMS = [
   { id: "stock-in", label: "Barang Masuk (+)" },
   { id: "stock-out", label: "Barang Keluar (-)" },
   { id: "items", label: "Daftar Stok Barang" },
+  { id: "master-data", label: "Kategori & Lokasi Rak" },
   { id: "history", label: "Riwayat Transaksi" },
   { id: "settings", label: "Backup & Pengaturan" },
 ];
